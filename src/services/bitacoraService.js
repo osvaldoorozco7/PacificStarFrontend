@@ -5,13 +5,22 @@ export const saveBitacora = async (data) => {
     return response.data;
 };
 
-export const getBitacoras = async () => {
-    const response = await api.get("/Bitacora");
-    console.log(response);
+// Obtener bitácoras con filtros y paginación
+export const getBitacoras = async (params = {}, signal) => {
+
+    const response = await api.get("/Bitacora", {
+        params,
+        signal
+    });
+
     return response.data;
 };
 
+
+// Eliminar bitácora
 export const delBitacora = async (id) => {
+
     const response = await api.delete(`/Bitacora/${id}`);
+
     return response.data;
 };
