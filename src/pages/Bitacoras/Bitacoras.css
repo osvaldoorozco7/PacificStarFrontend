@@ -1,4 +1,6 @@
-
+.bitacoras-container {
+    margin: 0.5rem 0.25rem;
+}
 /* ============================= */
 /* FILTROS                       */
 /* ============================= */
@@ -74,6 +76,59 @@
     color: #555;
 }
 
+.bitacoras-mobile-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+    justify-items: center;
+}
+
+.bitacora-card {
+    width: 95%;
+    box-sizing: border-box;
+    margin-top: 0.5rem;
+}
+
+.bitacora-summary {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.summary-main, .bitacora-details {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0 0.5rem;
+    box-sizing: border-box;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    box-sizing: border-box;
+}
+
+.detail-row span:first-child {
+    text-align: left;
+}
+
+.detail-row span:last-child {
+    text-align: right;
+    margin-left: auto;
+}
+
+.desktop-table {
+    display: block;
+}
+
+.bitacoras-mobile-list {
+    display: none;
+}
+
 /* ============================= */
 /* RESPONSIVE                    */
 /* ============================= */
@@ -113,6 +168,15 @@
 
     .bitacoras-pagination button {
         padding: 0.6rem;
+    }
+
+    .desktop-table {
+        display: none;
+    }
+
+    .bitacoras-mobile-list {
+        display: grid;
+        width: 100%;
     }
 
 }

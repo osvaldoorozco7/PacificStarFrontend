@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {delBitacora, getBitacoras} from "../../services/bitacoraService";
 
 import "./Bitacoras.css";
+import { getUnidades } from "../../services/unidadService";
 
 
 const Bitacoras = () => {
@@ -19,6 +20,10 @@ const Bitacoras = () => {
     const [error, setError] = useState("");
 
     const [expandedId, setExpandedId] = useState(null);
+
+    const [unidades, setUnidades] = useState([]);
+
+    const [unidadSeleccionada, setUnidadSeleccionada] = useState("");
 
 
     // =========================
@@ -204,7 +209,6 @@ const Bitacoras = () => {
 
     useEffect(() => {
 
-        // No consultar si el filtro por unidad todavía no tiene número.
         if (filterType === "unit" && numeroUnidad === null) {
 
             setBitacoras([]);
@@ -279,12 +283,7 @@ const Bitacoras = () => {
             }
 
         };
-
-
         cargarBitacoras();
-
-
-        // Cancelar petición anterior al cambiar filtros o página
 
         return () => {
             controller.abort();
@@ -297,6 +296,21 @@ const Bitacoras = () => {
         numeroUnidad,
         page
     ]);
+
+    useEffect(() => {
+        
+        const cargarUnidades = async () => {
+            try {
+                
+                const data = await getUnidades();
+                setUnidades(data);
+            } catch (error) {
+                console.error("Error al obtener las unidades", error);
+            }
+        };
+
+        cargarUnidades();
+    }, []);
 
 
     // =========================
@@ -326,21 +340,18 @@ const Bitacoras = () => {
 
         e.preventDefault();
 
-        const numero = numeroUnidadInput.trim();
-
-        if (numero === "" || !/^\d+$/.test(numero)) {
-            setError("Ingresa un número de unidad válido.");
+        if (!unidadSeleccionada) {
+            setError("Selecciona una unidad.");
             return;
         }
 
         setError("");
 
-        setNumeroUnidad(Number(numero));
+        setNumeroUnidad(Number(unidadSeleccionada));
 
         setPage(1);
 
         setExpandedId(null);
-
     };
 
 
@@ -499,16 +510,26 @@ const Bitacoras = () => {
                             onSubmit={buscarUnidad}
                         >
 
-                            <input
-                                type="number"
-                                min="1"
-                                step="1"
-                                placeholder="Número de unidad"
-                                value={numeroUnidadInput}
-                                onChange={(e) =>
-                                    setNumeroUnidadInput(e.target.value)
-                                }
-                            />
+                        <select
+                            name="unidad"
+                            id="unidad"
+                            value={unidadSeleccionada}
+                            onChange={(e) => setUnidadSeleccionada(e.target.value)}
+                            required
+                        >
+                            <option value="">
+                                Número de unidad
+                            </option>
+
+                            {unidades.map((unidad) => (
+                                <option
+                                    key={unidad.numeroUnidad}
+                                    value={unidad.numeroUnidad}
+                                >
+                                    {unidad.numeroUnidad}
+                                </option>
+                            ))}
+                        </select>
 
                             <button type="submit">
                                 Buscar
@@ -643,12 +664,11 @@ const Bitacoras = () => {
                             {/* MÓVIL                     */}
                             {/* ========================= */}
 
-                            <div className="mobile-list">
+                            <div className="bitacoras-mobile-list">
 
                                 {bitacoras.map((bitacora) => {
 
-                                    const isExpanded =
-                                        expandedId === bitacora.id;
+                                    const isExpanded =  expandedId === bitacora.id;
 
                                     return (
 
@@ -670,39 +690,38 @@ const Bitacoras = () => {
                                             >
 
                                                 <div className="summary-main">
+                                                    <div className="detail-row">
+                                                        <span><strong>Unidad</strong></span>
+                                                        <span className="unidad">
+                                                            {bitacora.numeroUnidad}
+                                                        </span>
+                                                    </div>
 
-                                                    <span className="unidad">
-                                                        Unidad {bitacora.numeroUnidad}
-                                                    </span>
+                                                    <div className="detail-row">
+                                                        <span><strong>Fecha</strong></span>
+                                                        <span className="unidad">
+                                                            {formatearFecha(bitacora.fecha)}
+                                                        </span>
+                                                    </div>
 
-                                                    <span className="fecha-hora">
+                                                    <div className="detail-row">
+                                                        <span><strong>Hora</strong></span>
+                                                        <span className="unidad">
+                                                            {formatearHora(bitacora.horaEncendido)}
+                                                        </span>
+                                                    </div>
 
-                                                        {formatearFecha(bitacora.fecha)}
-
-                                                        {" · "}
-
-                                                        {formatearHora(bitacora.horaEncendido)}
-
-                                                    </span>
-
-                                                    <span className="temperaturas">
-
-                                                        {bitacora.tempInicial}
-                                                        {" °C → "}
-                                                        {bitacora.tempFinal}
-                                                        {" °C"}
-
-                                                    </span>
+                                                    <div className="detail-row">
+                                                        <span><strong>Temperatura</strong></span>
+                                                        <span className="unidad">
+                                                            {bitacora.tempInicial}
+                                                            {" °C → "}
+                                                            {bitacora.tempFinal}
+                                                            {" °C"}  
+                                                        </span>
+                                                    </div>
 
                                                 </div>
-
-
-                                                <span className="arrow">
-                                                    {isExpanded ? "⌃" : "›"}
-                                                </span>
-
-                                            </button>
-
 
                                             {/* DETALLES */}
 
@@ -713,47 +732,14 @@ const Bitacoras = () => {
                                                     <div className="bitacora-details">
 
                                                         <div className="detail-row">
-                                                            <span>Fecha</span>
-                                                            <strong>
-                                                                {formatearFecha(bitacora.fecha)}
-                                                            </strong>
-                                                        </div>
-
-                                                        <div className="detail-row">
-                                                            <span>Número de bitácora</span>
-                                                            <strong>{bitacora.id}</strong>
-                                                        </div>
-
-                                                        <div className="detail-row">
-                                                            <span>Hora de encendido</span>
-                                                            <strong>
-                                                                {formatearHora(bitacora.horaEncendido)}
-                                                            </strong>
-                                                        </div>
-
-                                                        <div className="detail-row">
-                                                            <span>Combustible</span>
+                                                            <span><strong>Combustible</strong></span>
                                                             <strong>
                                                                 {formatearCombustible(bitacora.nivelCombustible)}
                                                             </strong>
                                                         </div>
 
                                                         <div className="detail-row">
-                                                            <span>Temperatura inicial</span>
-                                                            <strong>
-                                                                {bitacora.tempInicial} °C
-                                                            </strong>
-                                                        </div>
-
-                                                        <div className="detail-row">
-                                                            <span>Temperatura final</span>
-                                                            <strong>
-                                                                {bitacora.tempFinal} °C
-                                                            </strong>
-                                                        </div>
-
-                                                        <div className="detail-row">
-                                                            <span>Horas del motor</span>
+                                                            <span><strong>Horas del motor</strong></span>
                                                             <strong>
                                                                 {bitacora.horasMotor ?? "-"}
                                                             </strong>
@@ -763,7 +749,7 @@ const Bitacoras = () => {
 
 
                                                     {/* ACCIONES */}
-
+                                                    {/*
                                                     <div className="bitacora-actions">
 
                                                         <button
@@ -777,10 +763,15 @@ const Bitacoras = () => {
                                                         </button>
 
                                                     </div>
-
+                                */}
                                                 </>
 
                                             )}
+
+                                            </button>
+
+
+
 
                                         </div>
 
